@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>بوابة المؤسسة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Tajawal',sans-serif;box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#333}
+header{background:#2c3e50;color:#fff;padding:1rem;text-align:center;font-size:1.3rem}
+nav{display:flex;justify-content:center;background:#34495e}
+nav button{flex:1;padding:1rem;background:none;border:none;color:#ecf0f1;cursor:pointer;font-size:1rem}
+nav button.active{background:#1abc9c;color:#fff;font-weight:bold}
+section{display:none;padding:1rem}
+section.active{display:block}
+.card{background:#fff;padding:1rem;margin:.5rem 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+h2{margin-top:0;font-size:1.2rem}
+input,select,textarea{width:100%;padding:.6rem;margin:.3rem 0;border:1px solid #ccc;border-radius:6px}
+button{padding:.6rem 1rem;margin:.3rem 0;border:none;border-radius:6px;cursor:pointer;background:#1abc9c;color:#fff;font-weight:bold}
+button.danger{background:#e74c3c}
+button.edit-btn{background:#3498db}
+.list{margin-top:.5rem}
+.item,.parent-item{display:flex;justify-content:space-between;align-items:center;background:#ecf0f1;padding:.6rem;margin:.2rem 0;border-radius:6px}
+.item button,.parent-item button{margin-left:.3rem}
+.accordion{margin:.5rem 0;border:1px solid #ccc;border-radius:8px;overflow:hidden}
+.accordion-header{background:#bdc3c7;padding:.6rem;cursor:pointer}
+.accordion-content{display:none;padding:.6rem;background:#ecf0f1}
+.accordion.active .accordion-content{display:block}
+table{width:100%;border-collapse:collapse;margin-top:.5rem}
+table,th,td{border:1px solid #ccc}
+th,td{padding:.6rem;text-align:center}
+</style>
+</head>
+<body>
+
+<header>📚 بوابة المؤسسة</header>
+
+<nav>
+  <button id="tab-admin" class="active">المدير</button>
+  <button id="tab-teacher">الأستاذ</button>
+  <button id="tab-parent">ولي الأمر</button>
+</nav>
+
+<!-- ==========================
+   قسم المدير
+=========================== -->
+<section id="panel-admin" class="active">
+  <div id="admin-login" class="card">
+    <h2>تسجيل دخول المدير</h2>
+    <input type="password" id="admin-pass" placeholder="كلمة المرور" />
+    <button id="btn-admin-login">دخول</button>
+  </div>
+
+  <div id="admin-area" style="display:none">
+    <div class="card">
+      <h2>إضافة أستاذ</h2>
+      <input id="adm-teacher-name" placeholder="اسم الأستاذ" />
+      <input id="adm-teacher-subject" placeholder="المادة" />
+      <input id="adm-teacher-classes" placeholder="الأقسام (افصل بفاصلة)" />
+      <button id="btn-add-teacher">إضافة</button>
+      <div id="teachers-list" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>إضافة ولي أمر</h2>
+      <input id="adm-child-name" placeholder="اسم التلميذ" />
+      <input id="adm-child-class" placeholder="القسم" />
+      <button id="btn-add-parent">إضافة</button>
+      <div id="parents-list" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>إرسال إشعار</h2>
+      <textarea id="notif-message" placeholder="نص الخبر"></textarea>
+      <button id="btn-send-notif">إرسال</button>
+      <div id="notif-list" class="list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================
+   قسم الأستاذ
+=========================== -->
+<section id="panel-teacher">
+  <div id="teacher-login" class="card">
+    <h2>تسجيل دخول الأستاذ</h2>
+    <input id="teacher-code" placeholder="كود الأستاذ" />
+    <button id="btn-teacher-login">دخول</button>
+  </div>
+
+  <div id="teacher-area" style="display:none">
+    <div class="card">
+      <h2>مرحباً <span id="teacher-welcome"></span></h2>
+      <p>كودك: <b id="teacher-code-display"></b></p>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-header">إضافة مهمة</div>
+      <div class="accordion-content">
+        <select id="teacher-task-class"></select>
+        <textarea id="teacher-task-notes" placeholder="نص المهمة"></textarea>
+        <button id="btn-add-task">إضافة</button>
+        <div id="teacher-tasks-list" class="list"></div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-header">إضافة نقطة</div>
+      <div class="accordion-content">
+        <input id="score-class" placeholder="القسم" />
+        <select id="score-student"></select>
+        <input id="score-exam" placeholder="الامتحان" />
+        <input id="score-term" placeholder="الدورة" />
+        <input id="score-val" type="number" placeholder="النقطة /20" />
+        <button id="btn-add-score">إضافة</button>
+        <div id="scores-list" class="list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================
+   قسم ولي الأمر
+=========================== -->
+<section id="panel-parent">
+  <div id="parent-login" class="card">
+    <h2>تسجيل دخول ولي الأمر</h2>
+    <input id="parent-code" placeholder="كود ولي الأمر" />
+    <button id="btn-parent-login">دخول</button>
+  </div>
+
+  <div id="parent-area" style="display:none">
+    <div class="card">
+      <h2>مرحباً <span id="parent-welcome"></span></h2>
+      <p>القسم: <b id="parent-child-display"></b></p>
+    </div>
+
+    <div class="card">
+      <h2>المهام</h2>
+      <div id="parent-tasks" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>الإشعارات</h2>
+      <div id="parent-notifs" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>النقط</h2>
+      <table>
+        <thead><tr><th>المادة</th><th>الامتحان</th><th>الدورة</th><th>النقطة</th></tr></thead>
+        <tbody id="parent-grades"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Firebase compat -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyALBF0b8h-kLcdXyK-tfgrFHSi2dd-YL5Y",
+  authDomain: "darlma3rifa-dd8ff.firebaseapp.com",
+  databaseURL: "https://darlma3rifa-dd8ff-default-rtdb.firebaseio.com",
+  projectId: "darlma3rifa-dd8ff",
+  storageBucket: "darlma3rifa-dd8ff.appspot.com",
+  messagingSenderId: "211023260544",
+  appId: "1:211023260544:android:f21d5e7924fe05245c2f65"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+
+let teachers=[], parents=[], tasks=[], scores=[], notifications=[], currentTeacher=null;
+
+function generateCode(prefix){
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let code=prefix;
+  for(let i=0;i<6;i++){ code+=chars.charAt(Math.floor(Math.random()*chars.length)); }
+  return code;
+}
+
+function saveFirebase(){
+  db.ref("/teachers").set(teachers);
+  db.ref("/parents").set(parents);
+  db.ref("/tasks").set(tasks);
+  db.ref("/scores").set(scores);
+  db.ref("/notifications").set(notifications);
+}
+
+function loadFirebase(){
+  db.ref("/teachers").on("value",snap=>{teachers=snap.val()||[]; renderTeachers(); populateTeacherClassSelect(); populateScoreStudentSelect(); });
+  db.ref("/parents").on("value",snap=>{parents=snap.val()||[]; renderParents(); populateTeacherClassSelect(); populateScoreStudentSelect(); });
+  db.ref("/tasks").on("value",snap=>{tasks=snap.val()||[]; renderTasks(); renderParentTasksIfOpen(); });
+  db.ref("/scores").on("value",snap=>{scores=snap.val()||[]; renderScores(); renderParentGradesIfOpen(); });
+  db.ref("/notifications").on("value",snap=>{notifications=snap.val()||[]; renderNotifs(); renderParentNotifsIfOpen(); });
+}
+loadFirebase();
+
+// ===== Render Functions =====
+function renderTeachers(){
+  const list=document.getElementById("teachers-list"); list.innerHTML="";
+  teachers.forEach((t,i)=>{
+    const div=document.createElement("div"); div.className="parent-item";
+    div.innerHTML=`<span>${t.name} — ${t.subject} — ${t.classes.join(", ")} — كود: ${t.code}</span>
+    <div>
+      <button class="edit-btn" onclick="editTeacher(${i})">تعديل</button>
+      <button class="danger" onclick="deleteTeacher(${i})">حذف</button>
+    </div>`;
+    list.appendChild(div);
+  });
+}
+function renderParents(){
+  const list=document.getElementById("parents-list"); list.innerHTML="";
+  parents.forEach((p,i)=>{
+    const div=document.createElement("div"); div.className="parent-item";
+    div.innerHTML=`<span>${p.name} — ${p.class} — كود: ${p.code}</span>
+    <div>
+      <button class="danger" onclick="deleteParent(${i})">حذف</button>
+    </div>`;
+    list.appendChild(div);
+  });
+}
+function renderNotifs(){
+  const list=document.getElementById("notif-list"); list.innerHTML="";
+  notifications.forEach((n,i)=>{
+    const div=document.createElement("div"); div.className="item";
+    div.textContent=n;
+    const btnEdit=document.createElement("button"); btnEdit.className="edit-btn"; btnEdit.textContent="تعديل";
+    btnEdit.onclick=()=>{ const newVal=prompt("تعديل الخبر", n); if(newVal){ notifications[i]=newVal; saveFirebase(); } };
+    const btnDel=document.createElement("button"); btnDel.className="danger"; btnDel.textContent="حذف";
+    btnDel.onclick=()=>{ notifications.splice(i,1); saveFirebase(); };
+    div.appendChild(btnEdit); div.appendChild(btnDel);
+    list.appendChild(div);
+  });
+}
+function renderTasks(){
+  const list=document.getElementById("teacher-tasks-list"); list.innerHTML="";
+  tasks.forEach((t,i)=>{
+    const div=document.createElement("div"); div.className="item";
+    div.textContent=`[${t.class}] ${t.message}`;
+    list.appendChild(div);
+  });
+}
+function renderScores(){
+  const list=document.getElementById("scores-list"); 
+  list.innerHTML="";
+  if(!currentTeacher) return;
+  scores.filter(s=>s.teacherCode===currentTeacher.code).forEach((s,i)=>{
+    const div=document.createElement("div"); 
+    div.className="item";
+    div.innerHTML=`[${s.class} - ${s.student}] ${s.subject} - ${s.exam} (${s.term}) : ${s.value}/20`;
+
+    const btnEdit=document.createElement("button"); 
+    btnEdit.className="edit-btn"; 
+    btnEdit.textContent="تعديل";
+    btnEdit.onclick=()=>{
+      const newVal=prompt("تعديل النقطة (على 20)", s.value);
+      if(newVal!==null){
+        scores[i].value=Number(newVal);
+        saveFirebase();
+      }
+    };
+
+    const btnDel=document.createElement("button"); 
+    btnDel.className="danger"; 
+    btnDel.textContent="حذف";
+    btnDel.onclick=()=>{
+      if(confirm("هل تريد حذف هذه النقطة؟")){
+        scores.splice(i,1);
+        saveFirebase();
+      }
+    };
+
+    div.appendChild(btnEdit); 
+    div.appendChild(btnDel);
+    list.appendChild(div);
+  });
+}
+
+function renderParentTasksIfOpen(){
+  const list=document.getElementById("parent-tasks"); const code=document.getElementById("parent-code").value;
+  list.innerHTML="";
+  if(!code) return;
+  const parent=parents.find(p=>p.code===code); if(!parent) return;
+  tasks.filter(t=>t.class===parent.class).forEach(t=>{
+    const div=document.createElement("div"); div.className="item"; div.textContent=t.message;
+    list.appendChild(div);
+  });
+}
+function renderParentNotifsIfOpen(){
+  const list=document.getElementById("parent-notifs"); list.innerHTML="";
+  notifications.forEach(n=>{
+    const div=document.createElement("div"); div.className="item"; div.textContent=n; list.appendChild(div);
+  });
+}
+function renderParentGradesIfOpen(){
+  const tbody=document.getElementById("parent-grades"); tbody.innerHTML="";
+  const code=document.getElementById("parent-code").value;
+  if(!code) return;
+  const parent=parents.find(p=>p.code===code); if(!parent) return;
+  scores.filter(s=>s.student===parent.name).forEach(s=>{
+    const tr=document.createElement("tr");
+    const tdSubject=document.createElement("td"); tdSubject.textContent=s.subject;
+    const tdExam=document.createElement("td"); tdExam.textContent=s.exam;
+    const tdTerm=document.createElement("td"); tdTerm.textContent=s.term;
+    const tdVal=document.createElement("td"); tdVal.textContent=s.value;
+    tr.appendChild(tdSubject); tr.appendChild(tdExam); tr.appendChild(tdTerm); tr.appendChild(tdVal);
+    tbody.appendChild(tr);
+  });
+}
+
+// ===== الأقسام و التلاميذ للأستاذ =====
+function populateTeacherClassSelect(){
+  const select = document.getElementById("teacher-task-class");
+  select.innerHTML = "";
+  if(!currentTeacher) return;
+  currentTeacher.classes.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    select.appendChild(opt);
+  });
+  populateScoreStudentSelect();
+}
+
+function populateScoreStudentSelect(){
+  const cls = document.getElementById("score-class").value;
+  const studentSelect = document.getElementById("score-student");
+  studentSelect.innerHTML = "";
+  if(!currentTeacher) return;
+  parents.filter(p => currentTeacher.classes.includes(p.class) && (!cls || p.class === cls))
+         .forEach(p=>{
+           const opt=document.createElement("option"); opt.value=p.name; opt.textContent=p.name;
+           studentSelect.appendChild(opt);
+         });
+}
+
+// ===== أحداث المدير =====
+document.getElementById("btn-admin-login").addEventListener("click",()=>{
+  const pass=document.getElementById("admin-pass").value;
+  if(pass==="admin123"){ 
+    document.getElementById("admin-login").style.display="none"; 
+    document.getElementById("admin-area").style.display="block"; 
+  } else alert("كلمة المرور غير صحيحة");
+});
+
+document.getElementById("btn-add-teacher").addEventListener("click",()=>{
+  const name=document.getElementById("adm-teacher-name").value;
+  const subject=document.getElementById("adm-teacher-subject").value;
+  const classes=document.getElementById("adm-teacher-classes").value.split(",").map(c=>c.trim());
+  if(!name || !subject || !classes.length){ alert("المرجو ملء جميع الحقول"); return; }
+  teachers.push({name,subject,classes,code:generateCode("T-")});
+  saveFirebase();
+  document.getElementById("adm-teacher-name").value=""; 
+  document.getElementById("adm-teacher-subject").value=""; 
+  document.getElementById("adm-teacher-classes").value="";
+});
+
+document.getElementById("btn-add-parent").addEventListener("click",()=>{
+  const name=document.getElementById("adm-child-name").value;
+  const cls=document.getElementById("adm-child-class").value;
+  if(!name || !cls){ alert("المرجو ملء جميع الحقول"); return; }
+  parents.push({name,class:cls,code:generateCode("P-")});
+  saveFirebase();
+  document.getElementById("adm-child-name").value=""; 
+  document.getElementById("adm-child-class").value="";
+});
+
+document.getElementById("btn-send-notif").addEventListener("click",()=>{
+  const msg=document.getElementById("notif-message").value;
+  if(!msg){ alert("المرجو كتابة نص الخبر"); return; }
+  notifications.push(msg);
+  saveFirebase();
+  document.getElementById("notif-message").value="";
+});
+
+// ===== أحداث الأستاذ =====
+document.getElementById("btn-teacher-login").addEventListener("click",()=>{
+  const code=document.getElementById("teacher-code").value;
+  const t=teachers.find(t=>t.code===code);
+  if(!t){ alert("كود غير صحيح"); return; }
+  currentTeacher = t;
+  document.getElementById("teacher-login").style.display = "none";
+  document.getElementById("teacher-area").style.display = "block";
+  document.getElementById("teacher-welcome").textContent = t.name;
+  document.getElementById("teacher-code-display").textContent = t.code;
+  populateTeacherClassSelect();
+  renderScores();
+  });
+  
+  // إضافة مهمة
+  document.getElementById("btn-add-task").addEventListener("click",()=>{
+  const cls = document.getElementById("teacher-task-class").value;
+  const msg = document.getElementById("teacher-task-notes").value;
+  if(!cls || !msg){ alert("المرجو ملء جميع الحقول"); return; }
+  tasks.push({class: cls, message: msg});
+  saveFirebase();
+  document.getElementById("teacher-task-notes").value="";
+  });
+  
+  // إضافة نقطة
+  document.getElementById("btn-add-score").addEventListener("click",()=>{
+  if(!currentTeacher){ alert("يجب تسجيل الدخول أولا"); return; }
+  const cls = document.getElementById("score-class").value;
+  const student = document.getElementById("score-student").value;
+  const exam = document.getElementById("score-exam").value;
+  const term = document.getElementById("score-term").value;
+  const val = document.getElementById("score-val").value;
+  if(!cls || !student || !exam || !term || !val){ alert("المرجو ملء جميع الحقول"); return; }
+  scores.push({class: cls, student, exam, term, value: Number(val), subject: currentTeacher.subject, teacherCode: currentTeacher.code});
+  saveFirebase();
+  document.getElementById("score-val").value="";
+  });
+  
+  // ===== أحداث ولي الأمر =====
+  document.getElementById("btn-parent-login").addEventListener("click",()=>{
+  const code = document.getElementById("parent-code").value;
+  const p = parents.find(p=>p.code===code);
+  if(!p){ alert("كود غير صحيح"); return; }
+  document.getElementById("parent-login").style.display = "none";
+  document.getElementById("parent-area").style.display = "block";
+  document.getElementById("parent-welcome").textContent = p.name;
+  document.getElementById("parent-child-display").textContent = p.class;
+  renderParentTasksIfOpen(); 
+  renderParentNotifsIfOpen(); 
+  renderParentGradesIfOpen();
+  });
+  
+  // ===== تعديل وحذف =====
+  function deleteTeacher(i){ teachers.splice(i,1); saveFirebase(); }
+  function deleteParent(i){ parents.splice(i,1); saveFirebase(); }
+  function editTeacher(i){
+  const t = teachers[i];
+  const name = prompt("اسم الأستاذ", t.name); if(!name) return;
+  const subject = prompt("المادة", t.subject); if(!subject) return;
+  const classes = prompt("الأقسام (افصل بفاصلة)", t.classes.join(",")); if(!classes) return;
+  teachers[i] = {...t, name, subject, classes: classes.split(",")};
+  saveFirebase();
+  }
+  
+  // ===== الأكورديون =====
+  document.querySelectorAll(".accordion-header").forEach(h=>{
+  h.addEventListener("click",()=>{ h.parentElement.classList.toggle("active"); });
+  });
+  
+  // ===== تبويب الصفحات =====
+  document.getElementById("tab-admin").addEventListener("click",()=>{ showPanel("admin"); });
+  document.getElementById("tab-teacher").addEventListener("click",()=>{ showPanel("teacher"); });
+  document.getElementById("tab-parent").addEventListener("click",()=>{ showPanel("parent"); });
+  function showPanel(panel){
+  ["admin","teacher","parent"].forEach(p=>{
+  document.getElementById("tab-"+p).classList.remove("active");
+  document.getElementById("panel-"+p).style.display="none";
+  });
+  document.getElementById("tab-"+panel).classList.add("active");
+  document.getElementById("panel-"+panel).style.display="block";
+  }
+  
+  // ===== تحديث قائمة التلاميذ عند تغيير القسم =====
+  document.getElementById("score-class").addEventListener("input", populateScoreStudentSelect);
+  
+  </script>
+  </body>
+  </html>
